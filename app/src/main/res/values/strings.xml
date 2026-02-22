@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Voice Reminder</string>
+    <string name="tile_label">Voice Reminder</string>
+    <string name="mic_button_description">Tap to start voice input</string>
+    <string name="accessibility_description">Double-press volume up to quickly set a voice reminder. This service only listens for the volume button — it does not read or interact with screen content.</string>
+</resources>
