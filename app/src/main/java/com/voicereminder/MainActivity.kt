@@ -191,31 +191,17 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private fun setAlarm(reminder: ParsedReminder) {
         val cal = reminder.triggerTime
 
-        val intent = if (reminder.useTimer) {
-            // For short durations, use a countdown timer
-            Intent(AlarmClock.ACTION_SET_TIMER).apply {
-                putExtra(AlarmClock.EXTRA_LENGTH, reminder.timerSeconds)
-                putExtra(AlarmClock.EXTRA_MESSAGE, reminder.label)
-                putExtra(AlarmClock.EXTRA_SKIP_UI, true)
-            }
-        } else {
-            // For specific times, set an alarm
-            Intent(AlarmClock.ACTION_SET_ALARM).apply {
-                putExtra(AlarmClock.EXTRA_HOUR, cal.get(Calendar.HOUR_OF_DAY))
-                putExtra(AlarmClock.EXTRA_MINUTES, cal.get(Calendar.MINUTE))
-                putExtra(AlarmClock.EXTRA_MESSAGE, reminder.label)
-                putExtra(AlarmClock.EXTRA_SKIP_UI, true)
-            }
+        val intent = Intent(AlarmClock.ACTION_SET_ALARM).apply {
+            putExtra(AlarmClock.EXTRA_HOUR, cal.get(Calendar.HOUR_OF_DAY))
+            putExtra(AlarmClock.EXTRA_MINUTES, cal.get(Calendar.MINUTE))
+            putExtra(AlarmClock.EXTRA_MESSAGE, reminder.label)
+            putExtra(AlarmClock.EXTRA_SKIP_UI, true)
         }
 
         try {
             startActivity(intent)
             val timeStr = formatTime(cal)
-            val confirmMsg = if (reminder.useTimer) {
-                "Reminder set: ${reminder.label}. Timer for ${reminder.timerDescription}."
-            } else {
-                "Reminder set for $timeStr. ${reminder.label}."
-            }
+            val confirmMsg = "Reminder set for $timeStr. ${reminder.label}."
             updateUI(State.SUCCESS, confirmMsg)
             vibrate(50)
             speak(confirmMsg) {
