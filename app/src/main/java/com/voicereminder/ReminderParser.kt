@@ -5,10 +5,7 @@ import java.util.regex.Pattern
 
 data class ParsedReminder(
     val label: String,
-    val triggerTime: Calendar,
-    val useTimer: Boolean,
-    val timerSeconds: Int = 0,
-    val timerDescription: String = ""
+    val triggerTime: Calendar
 )
 
 object ReminderParser {
@@ -47,16 +44,9 @@ object ReminderParser {
             add(Calendar.MINUTE, totalMinutes)
         }
 
-        // Use timer for durations under 24 hours
-        val totalSeconds = totalMinutes * 60
-        val desc = formatDuration(totalMinutes)
-
         return ParsedReminder(
             label = label,
-            triggerTime = cal,
-            useTimer = true,
-            timerSeconds = totalSeconds,
-            timerDescription = desc
+            triggerTime = cal
         )
     }
 
@@ -89,7 +79,7 @@ object ReminderParser {
             }
         }
 
-        return ParsedReminder(label = label, triggerTime = cal, useTimer = false)
+        return ParsedReminder(label = label, triggerTime = cal)
     }
 
     private fun parseBareDuration(text: String): ParsedReminder? {
@@ -117,10 +107,7 @@ object ReminderParser {
 
         return ParsedReminder(
             label = label,
-            triggerTime = cal,
-            useTimer = true,
-            timerSeconds = if (unit.startsWith("sec")) amount else totalMinutes * 60,
-            timerDescription = formatDuration(totalMinutes)
+            triggerTime = cal
         )
     }
 
@@ -182,16 +169,6 @@ object ReminderParser {
         }
 
         return null
-    }
-
-    private fun formatDuration(minutes: Int): String {
-        val hours = minutes / 60
-        val mins = minutes % 60
-        return when {
-            hours > 0 && mins > 0 -> "$hours hour${if (hours > 1) "s" else ""} and $mins minute${if (mins > 1) "s" else ""}"
-            hours > 0 -> "$hours hour${if (hours > 1) "s" else ""}"
-            else -> "$mins minute${if (mins > 1) "s" else ""}"
-        }
     }
 
     private fun cleanLabel(raw: String): String {
